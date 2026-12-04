@@ -85,7 +85,7 @@ fun shareFiles(ctx: Context, files: List<File>) {
 }
 
 @Composable
-fun App(vm: VM, loader: ImageLoader, extUri: Uri?, onExtClose: () -> Unit) {
+fun App(vm: VM, loader: ImageLoader, extUri: Uri?, onExtClose: () -> Unit, webLink: String? = null, onWebLinkUsed: () -> Unit = {}) {
     val ctx = LocalContext.current
     var tab by remember { mutableIntStateOf(0) }
     var player by remember { mutableStateOf<Pair<List<Item>, Int>?>(null) }
@@ -96,6 +96,11 @@ fun App(vm: VM, loader: ImageLoader, extUri: Uri?, onExtClose: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     val snack = remember { SnackbarHostState() }
     val sel = vm.selected
+    val web = remember { WebState() }
+
+    LaunchedEffect(webLink) {
+        if (webLink != null) { tab = 4; sel.clear(); web.open(webLink); onWebLinkUsed() }
+    }
 
     LaunchedEffect(vm.message) {
         vm.message?.let { snack.showSnackbar(it); vm.message = null }
@@ -159,7 +164,7 @@ fun App(vm: VM, loader: ImageLoader, extUri: Uri?, onExtClose: () -> Unit) {
                             }
                         }
                     )
-                } else {
+                } else if (tab != 4) {
                     TopAppBar(
                         title = { Text("FU File Manager") },
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = Navy, titleContentColor = Color.White)
@@ -172,7 +177,8 @@ fun App(vm: VM, loader: ImageLoader, extUri: Uri?, onExtClose: () -> Unit) {
                         "Gallery" to Icons.Default.PhotoLibrary,
                         "Files" to Icons.Default.Folder,
                         "Tools" to Icons.Default.Build,
-                        "Vault" to Icons.Default.Lock
+                        "Vault" to Icons.Default.Lock,
+                        "Web" to Icons.Default.Public
                     ).forEachIndexed { i, (t, ic) ->
                         NavigationBarItem(
                             selected = tab == i,
@@ -190,7 +196,8 @@ fun App(vm: VM, loader: ImageLoader, extUri: Uri?, onExtClose: () -> Unit) {
                     0 -> Gallery(vm, loader, { l, x -> openItem(l, x) }) { v -> visible = v }
                     1 -> Browser(vm, { l, x -> openItem(l, x) }) { v -> visible = v }
                     2 -> Tools(vm, { t, cb -> picker = t to cb }, { m, a -> confirm = m to a })
-                    else -> VaultScreen(vm)
+                    3 -> VaultScreen(vm)
+                    else -> WebTab(web)
                 }
                 if (vm.busy) {
                     Box(
@@ -228,6 +235,7 @@ fun App(vm: VM, loader: ImageLoader, extUri: Uri?, onExtClose: () -> Unit) {
             val isAudio = ctx.contentResolver.getType(extUri)?.startsWith("audio") == true
             PlayerScreen(listOf(extUri), listOf(extUri.lastPathSegment ?: "Media"), 0, isAudio, onExtClose)
         }
+        WebFullscreen(web)
         vm.dupes?.let { g ->
             DupesDialog(g, onDelete = { p -> vm.dupes = null; vm.delete(p) }, onClose = { vm.dupes = null })
         }

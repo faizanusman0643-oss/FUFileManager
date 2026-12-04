@@ -147,6 +147,7 @@ class VM(app: Application) : AndroidViewModel(app) {
 class MainActivity : ComponentActivity() {
     private var granted by mutableStateOf(false)
     private var external by mutableStateOf<Uri?>(null)
+    private var webLink by mutableStateOf<String?>(null)
     private val vm: VM by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -160,7 +161,7 @@ class MainActivity : ComponentActivity() {
             FuTheme {
                 if (granted) {
                     LaunchedEffect(Unit) { vm.refresh() }
-                    App(vm, loader, external) { external = null }
+                    App(vm, loader, external, { external = null }, webLink, { webLink = null })
                 } else {
                     PermissionScreen { requestAccess() }
                 }
@@ -174,7 +175,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIntent(i: Intent?) {
-        if (i?.action == Intent.ACTION_VIEW && i.data != null) external = i.data
+        if (i?.action != Intent.ACTION_VIEW) return
+        val d = i.data ?: return
+        if (d.scheme == "http" || d.scheme == "https") webLink = d.toString() else external = d
     }
 
     override fun onResume() {

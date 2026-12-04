@@ -19,3 +19,11 @@ File > Open > is folder ko kholo > Build > Build APK(s).
 - Vault sirf chhupata hai (`.FUVault` folder + PIN), encrypt nahi karta.
 - Delete permanent hai (recycle bin nahi) — delete se pehle confirm aata hai.
 - PIN bhool gaye to files phone ke `.FUVault` folder mai hain.
+
+## Web tab (built-in browser)
+- Google Meet / Zoom / Teams / Classroom / Claude — app ke andar hi (Meet/Zoom/Teams khud desktop mode mai).
+- Zoom ke `/j/` links Zoom web client pe chale jate hain, Zoom app nahi khulti. Mic/camera permission maangega.
+- Kisi bhi app se link kholo to "FU File Manager" chuno — seedha Web tab mai khulega.
+- Ad block (ad domains + YouTube video ads skip), popup band.
+- Downloads: page ki video/audio files (download icon), long-press link > Download, sab `Download/FU` mai.
+- YouTube videos download nahi hoti (YouTube unhein protect karta hai) — sirf search/dekhna.
